@@ -1,8 +1,8 @@
 # Local PDF Tools
 
-**Select and copy text from PDFs, including scanned letters. Merge, split and organise files offline.**
+**Merge and split PDFs, organise pages, turn images into PDFs and copy text from scans.**
 
-Local PDF Tools runs in your browser. Your files stay on your computer, even when the viewer recognises text in a scan. You can use all five tools with Wi-Fi turned off.
+All five tools run offline in your browser. Your files stay on your device.
 
 ### [⬇ Download Local PDF Tools (free)](https://github.com/Aamir1873/local-pdf-tools/releases/latest/download/Local-PDF-Tools-v1.2.zip)
 
@@ -15,28 +15,19 @@ Local PDF Tools runs in your browser. Your files stay on your computer, even whe
 
 1. **Download** the file above and open it. On a Mac, double-click it to unzip. On Windows, right-click it and choose **Extract All**.
 2. **Double-click** `Local PDF Tools.html`. It opens in your web browser (Chrome, Edge, Firefox or Safari).
-3. **Pick a tool** and choose your files or drag them into the window. The viewer opens your PDF for reading and copying. The other tools save their results to your browser’s download folder.
+3. **Pick a tool** and choose your files or drag them into the window. Follow the steps to save your work or copy text.
 
 You don’t need to install anything or create an account.
 
-## How to copy text from a scanned letter
+## What you can do
 
-If you can select text on your Mac but a colleague can’t select it on Windows, the page may be an image. Send your colleague the download link above so they can open the same PDF in the viewer.
-
-1. Open `Local PDF Tools.html` in Chrome or Edge, select **PDF viewer**, then **Choose a PDF**.
-2. Use **Previous** and **Next** to find the page. If it has no embedded text, the viewer automatically uses optical character recognition (OCR) to read the image.
-3. Drag across the words you want and press **Ctrl+C** on Windows or **Command+C** on a Mac. To copy the entire page, select **Copy page text**.
-
-**Can only select part of the page?** If you can select a heading but the letter underneath is a scan, choose **Run English OCR** to read the whole page.
-
-OCR supports English only. Check names, dates and numbers against the scan. The viewer makes text selectable one page at a time. It leaves the original PDF unchanged and doesn’t export a searchable copy.
-
-## Other tools
-
-- **Merge** joins several PDFs in the order you choose.
-- **Split** extracts selected pages or divides a PDF into equal or custom parts.
-- **Pages** lets you preview, reorder, rotate and remove pages. Each preview shows the original page number.
-- **Images to PDF** turns photos or scans into a PDF, one image per page.
+| Tool | What it does |
+| --- | --- |
+| **Merge** | Combine several PDFs into one file in the order you choose. |
+| **Split** | Extract selected pages, save each page separately or divide a PDF into sections. |
+| **Pages** | Preview, reorder, rotate or remove pages before saving a new PDF. |
+| **Images to PDF** | Turn photos and scans into a single PDF with one image per page. |
+| **PDF viewer** | Read a PDF, select a few words or copy a full page. English OCR lets you select text in scans without changing the PDF. Check recognised text for errors. |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/merge-dark.png">
@@ -45,7 +36,7 @@ OCR supports English only. Check names, dates and numbers against the scan. The 
 
 ![Moving and turning pages](docs/screenshots/pages.png)
 
-The download also has a short guide (PDF) on doing the same with the tools already on your Mac, Windows PC, iPhone, iPad, Android phone, Chromebook or Linux computer.
+The download includes a short guide to working with PDFs using the tools built into your computer, phone or tablet.
 
 ## Keep it one click away
 
