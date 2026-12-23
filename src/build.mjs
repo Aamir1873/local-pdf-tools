@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSy
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const VERSION = "1.1";
+const VERSION = "1.2";
 const SRC = dirname(fileURLToPath(import.meta.url));
 const KIT = dirname(SRC);
 const MODULES = join(KIT, "node_modules");
@@ -29,6 +29,9 @@ const fill = (tpl, map) => tpl.replace(/%%([A-Z_]+)%%/g, (m, k) => {
 });
 
 const app = fill(read(join(SRC, "app", "template.html")), {
+  OCR_WASM: readFileSync(join(MODULES, "tesseract.js-core/tesseract-core-lstm.wasm")).toString("base64"),
+  OCR_CORE: readFileSync(join(MODULES, "tesseract.js-core/tesseract-core-lstm.js")).toString("base64"),
+  OCR_MODEL: readFileSync(join(MODULES, "@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz")).toString("base64"),
   STYLE: style,
   GUIDE: guide,
   VERSION,
@@ -46,6 +49,7 @@ writeFileSync(join(OUT, "Local PDF Tools.html"), app);
 writeFileSync(join(KIT, "release", "guide-print.html"), print);
 copyFileSync(join(MODULES, "pdf-lib", "LICENSE.md"), join(OUT, "licenses", `pdf-lib ${pdfLibVersion} - MIT licence.txt`));
 copyFileSync(join(MODULES, "pdfjs-dist", "LICENSE"), join(OUT, "licenses", `PDF.js ${pdfjsVersion} - Apache 2.0 licence.txt`));
+copyFileSync(join(MODULES, "tesseract.js-core/LICENSE"), join(OUT, "licenses", "Tesseract and English data - Apache 2.0.txt"));
 copyFileSync(join(SRC, "LICENSE.txt"), join(OUT, "LICENSE.txt"));
 writeFileSync(join(OUT, "README.txt"), fill(read(join(SRC, "README.txt")), { VERSION }));
 

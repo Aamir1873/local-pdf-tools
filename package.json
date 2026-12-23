@@ -1,6 +1,6 @@
 {
   "name": "local-pdf-tools",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "description": "Merge, split and organise PDFs in one offline HTML file. Nothing is uploaded.",
@@ -10,7 +10,9 @@
     "release": "sh src/package.sh"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
     "pdf-lib": "1.17.1",
-    "pdfjs-dist": "6.3.289"
+    "pdfjs-dist": "6.3.289",
+    "tesseract.js-core": "6.1.2"
   }
 }

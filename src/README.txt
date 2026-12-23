@@ -3,8 +3,8 @@ Merge, split and organise PDFs without uploading them.
 
 HOW TO USE
 1. Double-click "Local PDF Tools.html". It opens in your web browser (Chrome, Edge, Firefox or Safari).
-2. Pick a tool: Merge, Split, Pages (reorder, rotate, delete) or Images to PDF.
-3. Choose your files. The new PDF is saved to your Downloads folder.
+2. Pick a tool: Merge, Split, Pages (reorder, rotate, delete) Images to PDF or PDF viewer.
+3. Choose your files. New PDFs go to Downloads. In PDF viewer, drag to select or copy the page text. Scans use offline English OCR. Check for recognition errors. The PDF stays unchanged.
 
 It works without internet. To check, turn off Wi-Fi and try it.
 

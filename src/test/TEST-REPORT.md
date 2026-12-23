@@ -1,6 +1,6 @@
 # Local PDF Tools: test report
 
-2026-11-16 · 41 of 41 passed · run with `npm test`
+2026-12-23 · 43 of 43 passed · run with `npm test`
 
 The built file was opened from disk in headless Chrome, the way people open it. Every download was checked with pdf-lib (page count, order, size, rotation) and every ZIP with `unzip -t`.
 
@@ -16,6 +16,8 @@ The built file was opened from disk in headless Chrome, the way people open it. 
 | Page | opens from a file with no errors | Pass |
 | Page | blocks every network request (Content Security Policy) | Pass |
 | Page | tabs switch with clicks and arrow keys | Pass |
+| Viewer | selects embedded text and changes pages | Pass |
+| Viewer | recognises an image-only letter offline | Pass |
 | Page | every button has a name and every image has alt text | Pass |
 | Merge | two PDFs, reordered, merged in the chosen order | Pass |
 | Merge | real documents with embedded fonts | Pass |

@@ -4,11 +4,11 @@
 
 Free PDF websites ask you to upload your files, which can include contracts, IDs or bank statements. Local PDF Tools does the same jobs without your files ever leaving your computer. It even works with Wi-Fi turned off.
 
-### [⬇ Download Local PDF Tools (free)](https://github.com/Aamir1873/local-pdf-tools/releases/latest/download/Local-PDF-Tools-v1.1.zip)
+### [⬇ Download Local PDF Tools (free)](https://github.com/Aamir1873/local-pdf-tools/releases/latest/download/Local-PDF-Tools-v1.2.zip)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/tool-dark.png">
-  <img src="docs/screenshots/tool.png" alt="Local PDF Tools: the four tools as tiles under the title">
+  <img src="docs/screenshots/tool.png" alt="Local PDF Tools: the five tools as tiles under the title">
 </picture>
 
 ## How to use it
@@ -20,6 +20,8 @@ Free PDF websites ask you to upload your files, which can include contracts, IDs
 There's nothing to install and no account to make.
 
 ## What it can do
+
+- **PDF viewer** lets you select text or copy a whole page. Pages without embedded text automatically use English OCR. For partially scanned pages, choose **Run English OCR**. Check the result for errors. Selection works inside this viewer and leaves the file unchanged.
 
 - **Merge**: join several PDFs into one, in the order you choose.
 - **Split**: keep only the pages you need, save every page as its own PDF, or cut a PDF into equal or custom parts.
@@ -52,7 +54,7 @@ The download also has a short guide (PDF) on doing the same with the tools alrea
 
 ## For developers
 
-The whole tool is one HTML file with [pdf-lib](https://github.com/Hopding/pdf-lib) and [PDF.js](https://github.com/mozilla/pdf.js) built in. A Content Security Policy (`connect-src 'none'`) blocks every network request.
+The whole tool is one HTML file with [pdf-lib](https://github.com/Hopding/pdf-lib), [PDF.js](https://github.com/mozilla/pdf.js) and Tesseract with English language data built in. A Content Security Policy (`connect-src 'none'`) blocks every network request.
 
 ### Build from source
 

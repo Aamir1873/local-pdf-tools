@@ -337,6 +337,155 @@
   }
   const placeholder = (n) => h("span", { class: "ph", "aria-hidden": "true", text: String(n) });
 
+  {
+    // Run OCR in a disposable worker so closing a document releases its memory.
+    async function recognize(canvas) {
+      const image = await new Promise(resolve => canvas.toBlob(resolve));
+      const source = atob($("#ocr-core").textContent) + `
+        onmessage = async ({data}) => {
+          const core = await TesseractCore({wasmBinary:data.wasmBinary});
+          const stream = data.model.stream().pipeThrough(new DecompressionStream("gzip"));
+          core.FS.writeFile("/eng.traineddata", new Uint8Array(await new Response(stream).arrayBuffer()));
+          core.FS.writeFile("/input", new Uint8Array(await data.image.arrayBuffer()));
+          const api = new core.TessBaseAPI();
+          if (api.Init("/", "eng", 1)) throw Error("OCR initialization failed");
+          api.SetImageFile();
+          api.SetPageSegMode(3);
+          api.Recognize(null);
+          postMessage(api.GetTSVText(0));
+        };
+        onunhandledrejection = e => postMessage(null);
+      `;
+      const url = URL.createObjectURL(new Blob([source], {type:"text/javascript"}));
+      const worker = new Worker(url);
+      try {
+        const model = new Blob([Uint8Array.from(atob($("#ocr-model").textContent), c => c.charCodeAt(0))]);
+        return await new Promise((resolve, reject) => {
+          worker.onerror = reject;
+          worker.onmessage = e => typeof e.data === "string" ? resolve(e.data) : reject(Error("OCR failed"));
+          const wasmBinary = Uint8Array.from(atob($("#ocr-wasm").textContent), c => c.charCodeAt(0));
+          worker.postMessage({model, image, wasmBinary}, [wasmBinary.buffer]);
+        });
+      } finally {
+        worker.terminate();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    const sheet = $("#sheet"), reader = $("#reader"), hint = $("#view-status");
+    const previous = $("#prev-page"), next = $("#next-page"), scan = $("#view-ocr"), copy = $("#view-copy");
+    let documentView, currentPage, busy = false, pageText = "";
+    const dropView = wireDrop("view", async ([file]) => {
+      if (busy || documentView) return;
+      busy = true;
+      hint.textContent = "Opening PDF…";
+      try {
+        documentView = await openPreview(new Uint8Array(await file.arrayBuffer()));
+        if (!documentView) throw Error();
+        $("#view-name").textContent = file.name;
+        reader.hidden = false;
+        dropView.hidden = true;
+        await displayPage(1);
+      } catch {
+        hint.textContent = "Cannot open this file. Choose a valid, unlocked PDF.";
+        busy = false;
+      }
+    });
+
+    function fitLayer() {
+      const layer = sheet.querySelector(".textLayer");
+      if (layer) layer.style.scale = String(sheet.clientWidth / sheet.firstChild.width);
+    }
+    new ResizeObserver(fitLayer).observe(sheet);
+
+    async function displayPage(number, forceOCR = false) {
+      busy = true;
+      currentPage = number;
+      pageText = "";
+      for (const button of reader.querySelectorAll("button")) button.disabled = true;
+      $("#view-count").textContent = number + " / " + documentView.numPages;
+      sheet.replaceChildren();
+      hint.textContent = "Loading page…";
+      try {
+        const page = await documentView.getPage(number);
+        const base = page.getViewport({scale:1});
+        const viewport = page.getViewport({scale: Math.min(2100/base.width, 3000/base.height)});
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        await page.render({canvasContext:canvas.getContext("2d"), viewport}).promise;
+        const layer = document.createElement("div");
+        layer.className = "textLayer";
+        sheet.append(canvas, layer);
+        const content = !forceOCR && await page.getTextContent();
+        if (content && content.items.some(item => item.str?.trim())) {
+          const {TextLayer} = await getPdfjs();
+          layer.style.setProperty("--total-scale-factor", viewport.scale * viewport.userUnit);
+          await new TextLayer({container:layer, viewport, textContentSource:content}).render();
+          pageText = content.items.map(item => item.str + (item.hasEOL ? "\n" : "")).join("").trim();
+          hint.textContent = "Drag to select text. If words are missing, try English OCR.";
+        } else {
+          hint.textContent = "Recognising English text on this page…";
+          const rows = await recognize(canvas);
+          const ctx = canvas.getContext("2d");
+          let lastLine;
+          for (const row of rows.split("\n")) {
+            const fields = row.split("\t");
+            const word = fields[11]?.trim();
+            if (fields[0] !== "5" || !word) continue;
+            const line = fields.slice(2,5).join("-");
+            const [x,y,w,h] = fields.slice(6,10).map(Number);
+            const span = document.createElement("span");
+            ctx.font = h + "px Arial";
+            span.style.cssText = `left:${x}px;top:${y}px;font:${ctx.font};line-height:1;transform:scaleX(${w/ctx.measureText(word).width})`;
+            span.textContent = word + " ";
+            layer.append(span);
+            pageText += (lastLine ? line === lastLine ? " " : "\n" : "") + word;
+            lastLine = line;
+          }
+          hint.textContent = pageText ? "English OCR complete. Check the text against the scan." : "No English text detected on this page.";
+        }
+        const sideways = layer.dataset.mainRotation % 180 === 90;
+        layer.style.width = (sideways ? canvas.height : canvas.width) + "px";
+        layer.style.height = (sideways ? canvas.width : canvas.height) + "px";
+        fitLayer();
+        page.cleanup();
+      } catch (error) {
+        console.warn(error);
+        hint.textContent = "Could not read this page. Try again in a recent version of Chrome or Edge.";
+      } finally {
+        busy = false;
+        previous.disabled = number === 1;
+        next.disabled = number === documentView.numPages;
+        copy.disabled = !pageText;
+        scan.disabled = $("#view-close").disabled = false;
+      }
+    }
+    previous.onclick = () => displayPage(currentPage - 1);
+    next.onclick = () => displayPage(currentPage + 1);
+    scan.onclick = () => displayPage(currentPage, true);
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(pageText);
+        hint.textContent = "Page text copied.";
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(sheet.lastChild);
+        getSelection().removeAllRanges();
+        getSelection().addRange(range);
+        hint.textContent = "Press Ctrl+C or Command+C to copy the selection.";
+      }
+    };
+    $("#view-close").onclick = () => {
+      documentView.task.destroy();
+      documentView = null;
+      reader.hidden = true;
+      dropView.hidden = false;
+      sheet.replaceChildren();
+      hint.textContent = pageText = "";
+    };
+
+  }
   // ---------- Sortable lists (merge files, images)
   function renderList(ol, items, describe, onChange) {
     flip(ol, () => renderItems(ol, items, describe, onChange));

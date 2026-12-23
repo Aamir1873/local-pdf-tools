@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'wasm-unsafe-eval' 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src blob: data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Local PDF Tools</title>
 <style>
@@ -38,6 +38,28 @@
       <button role="tab" id="tab-split" aria-controls="panel-split" aria-selected="false" tabindex="-1"><span class="num" aria-hidden="true">02</span><span class="ic" aria-hidden="true">⁄</span><span class="tx"><b>Split</b><small>Take pages out or cut a PDF into parts</small></span></button>
       <button role="tab" id="tab-pages" aria-controls="panel-pages" aria-selected="false" tabindex="-1"><span class="num" aria-hidden="true">03</span><span class="ic" aria-hidden="true">↻</span><span class="tx"><b>Pages</b><small>Move, turn or delete pages</small></span></button>
       <button role="tab" id="tab-images" aria-controls="panel-images" aria-selected="false" tabindex="-1"><span class="num" aria-hidden="true">04</span><span class="ic" aria-hidden="true">▢</span><span class="tx"><b>Images to PDF</b><small>Turn photos into a PDF</small></span></button>
+      <button role="tab" id="tab-view" aria-controls="panel-view" aria-selected="false" tabindex="-1"><span class="num" aria-hidden="true">05</span><span class="ic" aria-hidden="true">⌕</span><span class="tx"><b>PDF viewer</b><small>Select text from scans</small></span></button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-view" aria-labelledby="tab-view" hidden>
+      <div class="panel-head"><h2>Read and copy text</h2><p>Drag over text to select it. Scanned pages use offline English OCR. Check names and numbers before sharing.</p></div>
+      <label class="drop" data-drop="view">
+        <input type="file" accept="application/pdf,.pdf" data-input="view">
+        <span class="drop-icon" aria-hidden="true">+</span>
+        <span class="drop-text"><b>Choose a PDF</b> or drop it here</span>
+      </label>
+      <div id="reader" hidden>
+        <div class="filebar"><span class="fname" id="view-name"></span><button class="btn ghost small" id="view-close">Close PDF</button></div>
+        <div class="actions">
+          <button class="btn ghost small" id="prev-page">Previous</button>
+          <span id="view-count"></span>
+          <button class="btn ghost small" id="next-page">Next</button>
+          <button class="btn ghost small" id="view-ocr">Run English OCR</button>
+          <button class="btn primary small" id="view-copy">Copy page text</button>
+        </div>
+      </div>
+      <p role="status" id="view-status"></p>
+      <div id="sheet"></div>
     </div>
 
     <!-- MERGE -->
@@ -160,6 +182,9 @@
 <script>
 %%PDFLIB%%
 </script>
+<script type="text/plain" id="ocr-wasm">%%OCR_WASM%%</script>
+<script type="text/plain" id="ocr-core">%%OCR_CORE%%</script>
+<script type="text/plain" id="ocr-model">%%OCR_MODEL%%</script>
 <script type="text/plain" id="pdfjs-lib">%%PDFJS_LIB%%</script>
 <script type="text/plain" id="pdfjs-worker">%%PDFJS_WORKER%%</script>
 <script>

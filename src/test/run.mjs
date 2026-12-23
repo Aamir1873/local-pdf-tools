@@ -149,6 +149,31 @@ await test("Page", "tabs switch with clicks and arrow keys", async () => {
   assert.equal(await ev(`document.querySelector("#panel-pages").hidden`), false);
   assert.equal(await ev(`document.querySelector("#panel-split").hidden`), true);
 });
+await test("Viewer", "selects embedded text and changes pages", async () => {
+  await ev(`document.querySelector("#tab-view").click(); __T.load("view", [__T.file("${FX.A}", "letters.pdf")])`);
+  await until(`document.querySelector("#sheet").textContent.includes("A1")`);
+  assert.ok(await ev('document.querySelector("#sheet span").getBoundingClientRect().width > 20'));
+  await ev('document.querySelector("#next-page").click()');
+  await until(`document.querySelector("#sheet").textContent.includes("A2")`);
+  await ev('document.querySelector("#view-close").click()');
+});
+await test("Viewer", "recognises an image-only letter offline", async () => {
+  await ev(`(async () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 900; canvas.height = 500;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "white"; ctx.fillRect(0,0,900,500);
+    ctx.fillStyle = "black"; ctx.font = "48px Arial";
+    ctx.fillText("Please confirm your appointment", 50, 160);
+    const doc = await PDFLib.PDFDocument.create();
+    doc.addPage([900,500]).drawImage(await doc.embedPng(canvas.toDataURL()));
+    __T.load("view", [__T.file(await doc.saveAsBase64(), "scan.pdf")]);
+  })()`);
+  await until(`!document.querySelector("#view-close").disabled && !document.querySelector("#reader").hidden`, "OCR", 20000);
+  assert.match(await ev('document.querySelector("#sheet").textContent'), /appointment/i);
+  assert.ok(await ev('Math.abs(document.querySelector("#sheet span").getBoundingClientRect().top - document.querySelector("#sheet").getBoundingClientRect().top - document.querySelector("#sheet").clientWidth * 125/900) < 15'));
+  await ev('document.querySelector("#view-close").click()');
+});
 await test("Page", "every button has a name and every image has alt text", async () => {
   const unnamed = await ev(`[...document.querySelectorAll("button")].filter((b) => !(b.getAttribute("aria-label") || b.textContent.trim())).length`);
   assert.equal(unnamed, 0);
