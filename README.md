@@ -4,11 +4,11 @@
 
 All five tools run offline in your browser. Your files stay on your device.
 
-### [⬇ Download Local PDF Tools (free)](https://github.com/Aamir1873/local-pdf-tools/releases/latest/download/Local-PDF-Tools-v1.2.zip)
+[**Download Local PDF Tools (ZIP)**](https://github.com/Aamir1873/local-pdf-tools/releases/latest/download/Local-PDF-Tools-v1.2.zip)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/tool-dark.png">
-  <img src="docs/screenshots/tool.png" alt="Local PDF Tools: the five tools as tiles under the title">
+  <img src="docs/screenshots/tool.png" alt="Local PDF Tools showing all five tools">
 </picture>
 
 ## How to use it
@@ -27,58 +27,23 @@ You don’t need to install anything or create an account.
 | **Split** | Extract selected pages, save each page separately or divide a PDF into sections. |
 | **Pages** | Preview, reorder, rotate or remove pages before saving a new PDF. |
 | **Images to PDF** | Turn photos and scans into a single PDF with one image per page. |
-| **PDF viewer** | Read a PDF, select a few words or copy a full page. English OCR lets you select text in scans without changing the PDF. Check recognised text for errors. |
+| **PDF viewer** | Read PDFs and copy text, including text from English scans using OCR. |
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/merge-dark.png">
-  <img src="docs/screenshots/merge.png" alt="Three PDFs merged into one, with the result shown under the list">
-</picture>
+OCR can make mistakes. Check names and numbers against the original scan.
 
-![Moving and turning pages](docs/screenshots/pages.png)
+## Build from source
 
-The download includes a short guide to working with PDFs using the tools built into your computer, phone or tablet.
-
-## Keep it one click away
-
-- Move `Local PDF Tools.html` from Downloads to your Documents folder first.
-- **Mac**: drag it to the Dock, next to the Trash.
-- **Windows**: right-click it, then **Show more options › Send to › Desktop (create shortcut)**.
-- **Any computer**: open it and press **Ctrl + D** (**Command + D** on a Mac) to bookmark it.
-
-## Questions or problems
-
-[Open an issue](https://github.com/Aamir1873/local-pdf-tools/issues) and describe what happened.
-
----
-
-## For developers
-
-The whole tool is one HTML file with [pdf-lib](https://github.com/Hopding/pdf-lib), [PDF.js](https://github.com/mozilla/pdf.js) and Tesseract with English language data built in. A Content Security Policy (`connect-src 'none'`) blocks every network request.
-
-### Build from source
-
-Requires Node.js 22+ and Google Chrome.
+Requires Node.js 22+ and Google Chrome. Set `CHROME` to your browser executable if Chrome is outside the default macOS location.
 
 ```bash
-npm install
-npm run build     # builds release/files/Local PDF Tools.html
-npm test          # 43 tests, including offline OCR in headless Chrome
-npm run release   # build, print the guide to PDF, take screenshots, zip
+npm ci
+npm run build
+npm test
 ```
 
-Set `CHROME` if Chrome isn't at the default macOS path.
+Open `release/files/Local PDF Tools.html` to use the local build. Run `npm run release` to package the app and guide as a ZIP.
 
-### How it works
-
-`src/build.mjs` inlines [pdf-lib](https://github.com/Hopding/pdf-lib), [PDF.js](https://github.com/mozilla/pdf.js), [Tesseract.js Core](https://github.com/naptha/tesseract.js-core) and the English OCR model into one HTML file with the app (`src/app`) and the guide (`src/content`). The tests (`src/test/run.mjs`) open the built file from disk in headless Chrome through the DevTools protocol (`lib/cdp.mjs`), use every tool, and check each download with pdf-lib and `unzip -t`. See [the test report](src/test/TEST-REPORT.md).
-
-```
-src/app/        the page: template, styles, UI (app.js) and PDF logic (core.js)
-src/content/    the built-in guide
-src/guide/      the printable guide
-src/test/       end-to-end tests, fixtures and the latest report
-lib/            headless Chrome helpers for tests and screenshots
-```
+[View the test report](src/test/TEST-REPORT.md) · [Report an issue](https://github.com/Aamir1873/local-pdf-tools/issues)
 
 ## Licence
 
