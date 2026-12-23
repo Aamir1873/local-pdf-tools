@@ -1,8 +1,8 @@
 # Local PDF Tools
 
-**Merge, split and organise PDFs on your own computer. Nothing is uploaded.**
+**Select and copy text from PDFs, including scanned letters. Merge, split and organise files offline.**
 
-Free PDF websites ask you to upload your files, which can include contracts, IDs or bank statements. Local PDF Tools does the same jobs without your files ever leaving your computer. It even works with Wi-Fi turned off.
+Local PDF Tools runs in your browser. Your files stay on your computer, even when the viewer recognises text in a scan. You can use all five tools with Wi-Fi turned off.
 
 ### [⬇ Download Local PDF Tools (free)](https://github.com/Aamir1873/local-pdf-tools/releases/latest/download/Local-PDF-Tools-v1.2.zip)
 
@@ -15,20 +15,28 @@ Free PDF websites ask you to upload your files, which can include contracts, IDs
 
 1. **Download** the file above and open it. On a Mac, double-click it to unzip. On Windows, right-click it and choose **Extract All**.
 2. **Double-click** `Local PDF Tools.html`. It opens in your web browser (Chrome, Edge, Firefox or Safari).
-3. **Pick a tool**, choose your files, and the new PDF is saved to your Downloads folder.
+3. **Pick a tool** and choose your files or drag them into the window. The viewer opens your PDF for reading and copying. The other tools save their results to your browser’s download folder.
 
-There's nothing to install and no account to make.
+You don’t need to install anything or create an account.
 
-## What it can do
+## How to copy text from a scanned letter
 
-- **PDF viewer** lets you select text or copy a whole page. Pages without embedded text automatically use English OCR. For partially scanned pages, choose **Run English OCR**. Check the result for errors. Selection works inside this viewer and leaves the file unchanged.
+If you can select text on your Mac but a colleague can’t select it on Windows, the page may be an image. Send your colleague the download link above so they can open the same PDF in the viewer.
 
-- **Merge**: join several PDFs into one, in the order you choose.
-- **Split**: keep only the pages you need, save every page as its own PDF, or cut a PDF into equal or custom parts.
-- **Pages**: drag pages into a new order, turn them or remove them, with a preview of each page. Each page shows where it was before, so you can see your changes.
-- **Images to PDF**: turn photos or scans into a PDF, one page per image.
+1. Open `Local PDF Tools.html` in Chrome or Edge, select **PDF viewer**, then **Choose a PDF**.
+2. Use **Previous** and **Next** to find the page. If it has no embedded text, the viewer automatically uses optical character recognition (OCR) to read the image.
+3. Drag across the words you want and press **Ctrl+C** on Windows or **Command+C** on a Mac. To copy the entire page, select **Copy page text**.
 
-After each job, a short animation shows what happened: the files joining into one, a PDF splitting into parts, or the pages moving into their new order. It follows your computer's light or dark setting, and the animations switch off if you've turned motion off.
+**Can only select part of the page?** If you can select a heading but the letter underneath is a scan, choose **Run English OCR** to read the whole page.
+
+OCR supports English only. Check names, dates and numbers against the scan. The viewer makes text selectable one page at a time. It leaves the original PDF unchanged and doesn’t export a searchable copy.
+
+## Other tools
+
+- **Merge** joins several PDFs in the order you choose.
+- **Split** extracts selected pages or divides a PDF into equal or custom parts.
+- **Pages** lets you preview, reorder, rotate and remove pages. Each preview shows the original page number.
+- **Images to PDF** turns photos or scans into a PDF, one image per page.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/merge-dark.png">
@@ -63,7 +71,7 @@ Requires Node.js 22+ and Google Chrome.
 ```bash
 npm install
 npm run build     # builds release/files/Local PDF Tools.html
-npm test          # 41 end-to-end tests in headless Chrome
+npm test          # 43 tests, including offline OCR in headless Chrome
 npm run release   # build, print the guide to PDF, take screenshots, zip
 ```
 
@@ -71,7 +79,7 @@ Set `CHROME` if Chrome isn't at the default macOS path.
 
 ### How it works
 
-`src/build.mjs` inlines [pdf-lib](https://github.com/Hopding/pdf-lib) and [PDF.js](https://github.com/mozilla/pdf.js) into one HTML file with the app (`src/app`) and the guide (`src/content`). The tests (`src/test/run.mjs`) open the built file from disk in headless Chrome through the DevTools protocol (`lib/cdp.mjs`), use every tool, and check each download with pdf-lib and `unzip -t`. See [the test report](src/test/TEST-REPORT.md).
+`src/build.mjs` inlines [pdf-lib](https://github.com/Hopding/pdf-lib), [PDF.js](https://github.com/mozilla/pdf.js), [Tesseract.js Core](https://github.com/naptha/tesseract.js-core) and the English OCR model into one HTML file with the app (`src/app`) and the guide (`src/content`). The tests (`src/test/run.mjs`) open the built file from disk in headless Chrome through the DevTools protocol (`lib/cdp.mjs`), use every tool, and check each download with pdf-lib and `unzip -t`. See [the test report](src/test/TEST-REPORT.md).
 
 ```
 src/app/        the page: template, styles, UI (app.js) and PDF logic (core.js)
@@ -83,4 +91,4 @@ lib/            headless Chrome helpers for tests and screenshots
 
 ## Licence
 
-Free to use and to share unchanged, but not for resale. See [LICENSE](LICENSE). pdf-lib is MIT licensed and PDF.js is Apache 2.0.
+Free to use and to share unchanged, but not for resale. See [LICENSE](LICENSE). pdf-lib uses the MIT licence. PDF.js, Tesseract.js Core and the English OCR data use the Apache 2.0 licence.
